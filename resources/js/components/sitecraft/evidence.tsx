@@ -25,14 +25,14 @@ export default function Evidence({
     run,
     busy,
     onEdit,
-    onRemoved,
+    onDelete,
 }: {
     business: Business;
     integrations: WorkspaceData['integrations'];
     run: RunAction;
     busy: boolean;
     onEdit: () => void;
-    onRemoved: () => void;
+    onDelete: () => void;
 }) {
     const [tab, setTab] = useState('facts');
     const [addFact, setAddFact] = useState(false);
@@ -105,10 +105,7 @@ export default function Evidence({
                     if (window.confirm('Clear the saved draft? Your published version, facts and files will stay available.'))
                         void run(() => api(`/api/websites/${b.website.id}/draft`, 'DELETE', {revision: b.website.revision}));
                 }}>Clear draft</Button>
-                <Button variant="destructive" disabled={busy} onClick={() => {
-                    if (window.confirm(`Permanently remove ${b.name}, including its public website, sources, uploads and versions?`))
-                        void run(async () => { const result = await api(`/api/businesses/${b.id}`, 'DELETE'); onRemoved(); return result; });
-                }}>Remove website</Button>
+                <Button variant="destructive" disabled={busy} onClick={onDelete}>Delete website</Button>
             </div></details>
             <div className="workspace-tabs">
                 <button

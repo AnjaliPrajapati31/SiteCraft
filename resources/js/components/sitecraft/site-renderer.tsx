@@ -1,3 +1,4 @@
+import { businessLogo } from './business-logo';
 import { type CSSProperties } from 'react';
 import {
     Flower2,
@@ -56,12 +57,14 @@ export default function SiteRenderer({
         .sort((a, b) => a.sort_order - b.sort_order);
     const style = (key: string): CSSProperties | undefined => {
         const value = snapshot.component_styles?.[key];
-        if (!value) return;
+        const section = ['nav', 'brand'].includes(key) ? 'header' : key.split('_')[0];
+        const color = value?.color ?? snapshot.component_styles?.[section]?.color;
+        if (!value && !color) return;
         return {
-            background: value.background, color: value.color,
-            fontSize: value.size && `${value.size}px`, fontWeight: value.weight,
-            fontStyle: value.italic === undefined ? undefined : value.italic ? 'italic' : 'normal',
-            fontFamily: value.font && { sans: "'Instrument Sans', sans-serif", serif: 'Georgia, serif', mono: 'ui-monospace, monospace' }[value.font],
+            background: value?.background, color,
+            fontSize: value?.size && `${value.size}px`, fontWeight: value?.weight,
+            fontStyle: value?.italic === undefined ? undefined : value.italic ? 'italic' : 'normal',
+            fontFamily: value?.font && { sans: "'Instrument Sans', sans-serif", serif: 'Georgia, serif', mono: 'ui-monospace, monospace' }[value.font],
         };
     };
     const sectionClass = (s: Section) =>
@@ -85,13 +88,7 @@ export default function SiteRenderer({
         >
             <header className="site-nav" style={style("header")}>
                 <a href="#" className="site-brand" style={style("brand")}>
-                    {theme === 'bakery' ? (
-                        <Wheat />
-                    ) : theme === 'salon' ? (
-                        <Flower2 />
-                    ) : (
-                        <Sparkles />
-                    )}
+                    <img className="business-logo" src={businessLogo(snapshot)} alt="" width={32} height={32} />
                     {name}
                 </a>
                 <nav style={style("nav")}>

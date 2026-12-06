@@ -1,3 +1,4 @@
+import { businessLogo } from '@/components/sitecraft/business-logo';
 import { templates } from '@/components/sitecraft/templates';
 import { useCallback, useEffect, useState } from 'react';
 import { Head, usePage } from '@inertiajs/react';
@@ -53,6 +54,7 @@ export default function Workspace(props: WorkspaceData) {
     const [mobileNav, setMobileNav] = useState(false);
     const [help, setHelp] = useState(false);
     const [dirty, setDirty] = useState(false);
+    const [deleteTarget, setDeleteTarget] = useState<Business | null>(null);
     const [pendingNav, setPendingNav] = useState<null | (() => void)>(null);
     const user = (
         usePage().props.auth as { user: { name: string; email: string } }
@@ -502,6 +504,7 @@ export default function Workspace(props: WorkspaceData) {
                                         key={b.id}
                                         business={b}
                                         onEdit={() => navigate(b.website.sections.length ? 'editor' : 'evidence', b.id)}
+                                        onDelete={() => setDeleteTarget(b)}
                                         onReview={() =>
                                             navigate('evidence', b.id)
                                         }
@@ -560,7 +563,7 @@ export default function Workspace(props: WorkspaceData) {
                             run={run}
                             busy={busy}
                             onEdit={() => navigate('editor')}
-                            onRemoved={() => navigate('overview', null)}
+                            onDelete={() => setDeleteTarget(selected)}
                         />
                     )}
                     {view === 'editor' && selected && (
@@ -571,6 +574,7 @@ export default function Workspace(props: WorkspaceData) {
                             busy={busy}
                             aiReady={data.integrations.gemini}
                             onEvidence={() => navigate('evidence')}
+                            onDelete={() => setDeleteTarget(selected)}
                             onDirty={setDirty}
                         />
                     )}
@@ -832,6 +836,28 @@ export default function Workspace(props: WorkspaceData) {
                     </Button>
                 </DialogContent>
             </Dialog>
+            <Dialog open={!!deleteTarget} onOpenChange={open => { if (!open && !busy) setDeleteTarget(null); }}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Delete {deleteTarget?.name}?</DialogTitle>
+                        <DialogDescription>This permanently removes the website, its public link, draft, published versions, sources and uploaded files.</DialogDescription>
+                    </DialogHeader>
+                    <div className="form-actions">
+                        <Button variant="outline" disabled={busy} onClick={() => setDeleteTarget(null)}>Cancel</Button>
+                        <Button variant="destructive" disabled={busy} onClick={() => {
+                            if (!deleteTarget) return;
+                            void run(async () => {
+                                const result = await api(`/api/businesses/${deleteTarget.id}`, 'DELETE');
+                                if (selectedId === deleteTarget.id) {
+                                    setDirty(false); setView('overview'); setSelectedId(null);
+                                }
+                                setDeleteTarget(null);
+                                return result;
+                            });
+                        }}>{busy ? 'Deleting…' : 'Delete website'}</Button>
+                    </div>
+                </DialogContent>
+            </Dialog>
             <Dialog
                 open={!!pendingNav}
                 onOpenChange={(open) => !open && setPendingNav(null)}
@@ -869,10 +895,12 @@ function ProjectCard({
     business: b,
     onEdit,
     onReview,
+    onDelete,
 }: {
     business: Business;
     onEdit: () => void;
     onReview: () => void;
+    onDelete: () => void;
 }) {
     const pending = b.facts.filter((f) => f.status === 'pending').length;
     const hero = b.website.sections.find((s) => s.section_type === 'hero');
@@ -890,7 +918,7 @@ function ProjectCard({
                     <i>{b.name.toLowerCase().replaceAll(' ', '')}</i>
                 </div>
                 <div className="project-mini-nav">
-                    <b>{b.name}</b>
+                    <b><img src={businessLogo({ ...b, accent: b.website.accent })} alt="" width={12} height={12} />{b.name}</b>
                     <span>Our story&nbsp; · &nbsp;Collection</span>
                 </div>
                 <div className="project-mini-hero">
@@ -941,6 +969,7 @@ function ProjectCard({
                         {b.website.sections.length ? 'Edit website' : 'View draft progress'}
                     </button>
                     <button onClick={onReview}>Sources & facts</button>
+                    <button className="delete-site-action" onClick={onDelete}>Delete website</button>
                     {b.website.status === 'published' && (
                         <a
                             href={`/sites/${b.website.slug}`}

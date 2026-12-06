@@ -5,7 +5,6 @@ import type { ComponentStyle, ComponentStyles, Snapshot } from '@/types/sitecraf
 type Target = { id: string; label: string; surface?: boolean };
 function targetsFor(site: Snapshot): Target[] {
     const items: Target[] = [
-        { id: 'header', label: 'Header background', surface: true },
         { id: 'brand', label: 'Business name' }, { id: 'nav', label: 'Navigation' },
     ];
     for (const section of site.sections) {
@@ -13,7 +12,6 @@ function targetsFor(site: Snapshot): Target[] {
         const title = id[0].toUpperCase() + id.slice(1);
         const add = (part: string, label: string, surface = false) =>
             items.push({ id: id + (part ? '_' + part : ''), label: title + ' / ' + label, surface });
-        add('', 'Background', true);
         add('label', 'Small label');
         add('heading', 'Heading');
         add('body', 'Description');
@@ -32,24 +30,51 @@ function targetsFor(site: Snapshot): Target[] {
     return [...items, { id: 'footer', label: 'Footer' }];
 }
 
-export default function ComponentAppearance({ site, value, onChange }: {
-    site: Snapshot; value: ComponentStyles; onChange: (next: ComponentStyles) => void;
+export default function ComponentAppearance({ site, value, onChange, activeSection }: {
+    activeSection: string; site: Snapshot; value: ComponentStyles; onChange: (next: ComponentStyles) => void;
 }) {
-    const targets = targetsFor(site);
+    const sections = ['header', ...site.sections.map(s => s.section_type), 'footer'];
+    const [sectionChoice, setSectionChoice] = useState(activeSection);
+    const section = sections.includes(sectionChoice) ? sectionChoice : 'header';
+    const targets = targetsFor(site).filter(t => section === 'header' ? ['brand','nav'].includes(t.id) : t.id === section || t.id.startsWith(section + '_'));
     const [selected, setSelected] = useState('hero_heading');
     const target = targets.find(t => t.id === selected) || targets[0];
     const current = value[target.id] || {};
-    function change(patch: Partial<ComponentStyle>) {
-        const next = { ...value, [target.id]: { ...current, ...patch } };
+    function change(patch: Partial<ComponentStyle>, key = target.id) {
+        const next = { ...value, [key]: { ...value[key], ...patch } };
+        if (key === section && patch.background) {
+            // Earlier versions saved background picks directly on text nodes.
+            const textKeys = section === 'header' ? ['brand', 'nav'] :
+                ['heading', 'label', 'body'].map(part => section + '_' + part);
+            for (const id of textKeys) {
+                if (!next[id]?.background) continue;
+                next[id] = { ...next[id] };
+                delete next[id].background;
+            }
+        }
         onChange(next);
     }
     return <fieldset className="appearance-controls">
-        <legend>Component appearance</legend>
+        <legend>Section colours</legend>
+        <label>Section<select value={section} onChange={e => setSectionChoice(e.target.value)}>
+            {sections.map(id => <option key={id} value={id}>{id[0].toUpperCase() + id.slice(1)}</option>)}
+        </select></label>
+        {(['background','color'] as const).map(key =>
+            <label key={key}>{key === 'background' ? 'Entire section background' : 'Section text colour'}
+                <span className="color-field"><input type="color" value={value[section]?.[key] || (key === 'color' ? '#191824' : '#ffffff')}
+                    onChange={e => change({ [key]: e.target.value }, section)} />
+                    <span>{value[section]?.[key] || 'Template default'}</span></span>
+            </label>)}
+        <Button type="button" variant="outline" disabled={!value[section]?.background && !value[section]?.color} onClick={() => {
+            const next = { ...value, [section]: { ...value[section] } };
+            delete next[section].color; delete next[section].background; onChange(next);
+        }}>Reset section colours</Button>
+        <h3>Individual component</h3>
         <label>Component<select value={target.id} onChange={e => setSelected(e.target.value)}>
             {targets.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}
         </select></label>
-        {(target.surface ? ['background'] as const : ['background', 'color'] as const).map(key =>
-            <label key={key}>{key === 'color' ? 'Text colour' : 'Background colour'}
+        {(target.surface ? ['background'] as const : /_button$|_card_|_entry_/.test(target.id) ? ['background', 'color'] as const : ['color'] as const).map(key =>
+            <label key={key}>{key === 'color' ? 'Text colour' : 'Component fill colour'}
                 <span className="color-field"><input type="color" value={current[key] || (key === 'color' ? '#191824' : '#ffffff')}
                     onChange={e => change({ [key]: e.target.value })} />
                     <span>{current[key] || 'Template default'}</span></span>

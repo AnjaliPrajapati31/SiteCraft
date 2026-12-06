@@ -46,3 +46,9 @@ yarn-error.log
 
 /storage/app/local-launcher/
 /bootstrap/cache/probe.txt
+
+/docs/INTERVIEW.md
+/docs/REQUIREMENTS.md
+/docs/VERIFICATION.md
+
+.env

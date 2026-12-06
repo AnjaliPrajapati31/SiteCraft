@@ -75,7 +75,7 @@ class WebsiteContent {
         $sections = $website->sections()->get();
         foreach ($sections as $section) $this->validateSection($business, $section->content_json);
         $imageIds = $sections->flatMap(fn ($section) => $section->content_json['image_ids'] ?? [])->unique();
-        return ['name' => $facts->firstWhere('fact_key', 'name')?->value ?? $business->name, 'theme' => $website->theme, 'accent' => $website->accent, 'component_styles' => (object) ($website->component_styles ?? []), 'sections' => $sections->toArray(), 'facts' => $facts->toArray(), 'images' => $business->files()->whereIn('id', $imageIds)->get()->toArray(), 'revision' => $website->revision];
+        return ['name' => $facts->firstWhere('fact_key', 'name')?->value ?? $business->name, 'category' => $business->category, 'theme' => $website->theme, 'accent' => $website->accent, 'component_styles' => (object) ($website->component_styles ?? []), 'sections' => $sections->toArray(), 'facts' => $facts->toArray(), 'images' => $business->files()->whereIn('id', $imageIds)->get()->toArray(), 'revision' => $website->revision];
     }
     public function fail(string $message): never { throw ValidationException::withMessages(['content' => $message]); }
 }

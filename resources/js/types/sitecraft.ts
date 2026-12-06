@@ -76,6 +76,7 @@ export type Business = {
 };
 export type Snapshot = {
     name: string;
+    category?: string;
     theme: string;
     accent: string;
     component_styles?: ComponentStyles;
@@ -114,6 +115,7 @@ export function snapshotOf(
             b.facts.find(
                 (f) => f.fact_key === 'name' && f.status === 'confirmed',
             )?.value || b.name,
+        category: b.category,
         theme: b.website.theme,
         accent: b.website.accent,
         component_styles: b.website.component_styles,

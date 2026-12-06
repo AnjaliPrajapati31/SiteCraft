@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { businessLogo } from '@/components/sitecraft/business-logo';
 import { Head } from '@inertiajs/react';
 import SiteRenderer from '@/components/sitecraft/site-renderer';
 import type { Snapshot } from '@/types/sitecraft';
@@ -8,6 +10,14 @@ export default function PublicSite({
     snapshot: Snapshot;
     preview: boolean;
 }) {
+    const logo = businessLogo(snapshot);
+    useEffect(() => {
+        const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+        if (!icon) return;
+        const previous = icon.href;
+        icon.href = logo;
+        return () => { icon.href = previous; };
+    }, [logo]);
     return (
         <>
             <Head title={snapshot.name}>

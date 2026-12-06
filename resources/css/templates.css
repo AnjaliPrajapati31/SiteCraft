@@ -146,3 +146,10 @@
 .illustration-label { position:absolute; bottom:8px; right:8px; padding:3px 8px; border-radius:6px; background:#16151d; color:#fff; font:12px/1.5 sans-serif; }
 .site-gallery figure { min-width:0; margin:0; }
 .site-gallery figcaption { margin-top:4px; font-size:12px; }
+
+.project-bottom { flex-wrap: wrap; }
+.project-bottom .delete-site-action, .editor-actions .delete-site-action { color:#9d253b; }
+.appearance-controls h3 { margin-top: 12px; padding-top: 14px; border-top: 1px solid #dedbe5; }
+
+.site-brand .business-logo { width: 1.45em; height: 1.45em; min-width: 1.45em; }
+.project-mini-nav b { display: inline-flex; align-items: center; gap: 4px; }

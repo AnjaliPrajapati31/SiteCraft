@@ -122,10 +122,11 @@ class SitecraftTest extends TestCase {
         $b = $this->business(); $w = $this->hero($b);
         $data = ['theme' => 'prism', 'accent' => '#123456', 'revision' => 1, 'sections' => []];
         $this->putJson("/api/websites/$w->id/draft", $data + ['component_styles' => ['hero_heading' => ['size' => 501]]])->assertUnprocessable();
-        $styles = ['hero_heading' => ['color' => '#f04e25', 'size' => 52, 'font' => 'serif', 'italic' => true]];
+        $styles = ['hero' => ['background' => '#282461', 'color' => '#ffffff'], 'hero_heading' => ['color' => '#f04e25', 'size' => 52, 'font' => 'serif', 'italic' => true]];
         $this->putJson("/api/websites/$w->id/draft", $data + ['component_styles' => $styles])->assertOk();
         $this->assertEquals($styles, $w->fresh()->component_styles);
         $this->postJson("/api/websites/$w->id/publish", ['reviewed' => true, 'revision' => 2])->assertOk();
+        $this->assertSame($b->category, $w->fresh()->publishedVersion->snapshot_json['category']);
         $data['revision'] = 2;
         $this->putJson("/api/websites/$w->id/draft", $data + ['component_styles' => []])->assertOk();
         $this->assertEquals($styles, $w->fresh()->publishedVersion->snapshot_json['component_styles']);

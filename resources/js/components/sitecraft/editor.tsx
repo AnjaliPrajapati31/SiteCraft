@@ -45,6 +45,7 @@ export default function Editor({
     aiReady,
     onEvidence,
     onDirty,
+    onDelete,
 }: {
     business: Business;
     run: RunAction;
@@ -52,6 +53,7 @@ export default function Editor({
     aiReady: boolean;
     onEvidence: () => void;
     onDirty: (dirty: boolean) => void;
+    onDelete: () => void;
 }) {
     const w = b.website;
     const [selected, setSelected] = useState('hero');
@@ -157,6 +159,7 @@ export default function Editor({
                     </h1>
                 </div>
                 <div className="editor-actions">
+                    <Button variant="outline" className="delete-site-action" disabled={busy} onClick={onDelete}>Delete website</Button>
                     <Button
                         variant="ghost"
                         onClick={() => setHistoryOpen(true)}
@@ -493,7 +496,7 @@ export default function Editor({
                         </>
                     ) : (
                         <div className="editor-fields">
-                            <ComponentAppearance site={snap} value={styles} onChange={next => { setStyles(next); onDirty(true); }} />
+                            <ComponentAppearance activeSection={selected} site={snap} value={styles} onChange={next => { setStyles(next); onDirty(true); }} />
                             <h3>Choose a visual direction</h3>
                             <p className="muted">
                                 Your content, with a different point of view.

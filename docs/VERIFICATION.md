@@ -1,6 +1,10 @@
 # Verification record
 
-## Final checks
+## Interview submission
+
+The final MySQL suite passed 71 tests with 318 assertions. TypeScript checking, the production frontend build and Compose configuration validation also passed. A browser rendering check verified full-width hero background colour, a separate section text colour and a heading override. The logo check exercised all four illustrated categories and the initials fallback.
+
+## Earlier baseline checks
 
 | Check | Result |
 | --- | --- |
