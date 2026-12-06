@@ -1,0 +1,19 @@
+x-sitecraft: &sitecraft
+  image: sitecraft-local
+  build: .
+  environment:
+    DB_QUEUE_RETRY_AFTER: 360
+  volumes:
+    - ./.env:/app/.env
+    - ./storage/app:/app/storage/app
+
+services:
+  app:
+    <<: *sitecraft
+    ports:
+      - "127.0.0.1:8000:8000"
+  worker:
+    <<: *sitecraft
+    command: ["php", "artisan", "queue:work", "--sleep=2", "--tries=1", "--timeout=180"]
+    restart: unless-stopped
+    stop_grace_period: 285s
